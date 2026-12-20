@@ -1,4 +1,5 @@
-"""Email (SMTP) and WhatsApp product-key delivery helpers."""
+"""Email (UseSendy / SMTP) and WhatsApp product-key delivery helpers."""
+import html
 import os
 import smtplib
 from email.message import EmailMessage
@@ -7,19 +8,65 @@ import requests
 
 def build_message_text(license_key, amount, order_id):
     return (
-        f"Thank you for purchasing TypingBot!\n\n"
+        f"Thank you for purchasing WorkerBee!\n\n"
         f"Your Product Key: {license_key}\n"
         f"Order Reference: {order_id}\n"
         f"Amount Paid: KES {amount:.2f}\n\n"
         f"To activate:\n"
-        f"1. Open TypingBot\n"
-        f"2. Click 'Activate / Pay' -> 'Enter Product Key'\n"
+        f"1. Open WorkerBee\n"
+        f"2. Click 'Pay / Activate' -> 'Enter Product Key'\n"
         f"3. Paste {license_key} and click Activate.\n\n"
         f"Note: Each key is bound to one computer."
     )
 
 
+def send_usesendy_email(to_email, license_key, amount, order_id):
+    api_key = os.environ.get("USESENDY_API_KEY", "").strip()
+    sender = os.environ.get("USESENDY_FROM", os.environ.get("SMTP_FROM", "")).strip()
+    if not api_key or not sender:
+        return {"ok": False, "skipped": True, "reason": "USESENDY_API_KEY or USESENDY_FROM not configured"}
+
+    text_body = build_message_text(license_key, amount, order_id)
+    html_body = (
+        f"<h2>Thank you for purchasing WorkerBee!</h2>"
+        f"<p><strong>Your Product Key:</strong> <code>{html.escape(license_key)}</code></p>"
+        f"<p><strong>Order Reference:</strong> {html.escape(order_id)}<br>"
+        f"<strong>Amount Paid:</strong> KES {amount:.2f}</p>"
+        f"<ol>"
+        f"<li>Open WorkerBee</li>"
+        f"<li>Click <strong>Pay / Activate</strong></li>"
+        f"<li>Paste <code>{html.escape(license_key)}</code> and click <strong>Activate Key</strong></li>"
+        f"</ol>"
+        f"<p><em>Note: Each key is bound to one computer.</em></p>"
+    )
+    payload = {
+        "data": {
+            "type": "emails",
+            "attributes": {
+                "from": sender,
+                "to": to_email,
+                "subject": f"Your WorkerBee Product Key ({license_key})",
+                "text": text_body,
+                "html": html_body,
+            },
+        }
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/vnd.api+json",
+        "Accept": "application/vnd.api+json",
+        "Idempotency-Key": f"workerbee-{order_id}",
+    }
+    r = requests.post("https://usesendy.com/api/v1/emails", json=payload, headers=headers, timeout=15)
+    r.raise_for_status()
+    return {"ok": True, "provider": "usesendy", "to": to_email, "status_code": r.status_code}
+
+
 def send_email_key(to_email, license_key, amount, order_id):
+    provider = os.environ.get("EMAIL_PROVIDER", "").strip().lower()
+    if provider == "usesendy" or (not provider and os.environ.get("USESENDY_API_KEY", "").strip()):
+        return send_usesendy_email(to_email, license_key, amount, order_id)
+
     host = os.environ.get("SMTP_HOST", "").strip()
     user = os.environ.get("SMTP_USER", "").strip()
     password = os.environ.get("SMTP_PASSWORD", "").strip()
@@ -29,7 +76,7 @@ def send_email_key(to_email, license_key, amount, order_id):
         return {"ok": False, "skipped": True, "reason": "SMTP_HOST/SMTP_FROM not configured"}
 
     msg = EmailMessage()
-    msg["Subject"] = f"Your TypingBot Product Key ({license_key})"
+    msg["Subject"] = f"Your WorkerBee Product Key ({license_key})"
     msg["From"] = sender
     msg["To"] = to_email
     msg.set_content(build_message_text(license_key, amount, order_id))

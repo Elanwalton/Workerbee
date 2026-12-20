@@ -22,7 +22,7 @@ def api_url(cfg=None):
     # In compiled/frozen builds, lock to DEFAULT_API_URL so config.json cannot redirect trials to a fake server
     if getattr(sys, "frozen", False):
         return DEFAULT_API_URL.rstrip("/")
-    env = os.environ.get("TYPINGBOT_API_URL", "").strip()
+    env = os.environ.get("WORKERBEE_API_URL", "").strip() or os.environ.get("TYPINGBOT_API_URL", "").strip()
     if env:
         return env.rstrip("/")
     if cfg and cfg.get("license_api_url"):
@@ -47,8 +47,17 @@ def get_machine_id():
 
 
 def license_file_path():
-    base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / ".config")) / "TypingBot"
-    return base / "license.dat"
+    local = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / ".config"))
+    wb = local / "WorkerBee" / "license.dat"
+    if not wb.exists():
+        legacy = local / "TypingBot" / "license.dat"
+        if legacy.exists():
+            try:
+                wb.parent.mkdir(parents=True, exist_ok=True)
+                wb.write_text(legacy.read_text(encoding="utf-8"), encoding="utf-8")
+            except OSError:
+                return legacy
+    return wb
 
 
 def _canonical_bytes(payload):

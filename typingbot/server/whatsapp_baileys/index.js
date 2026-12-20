@@ -39,7 +39,7 @@ async function startWhatsApp() {
       version,
       auth: state,
       logger: pino({ level: process.env.BAILEYS_LOG_LEVEL || "silent" }),
-      browser: ["TypingBot", "Chrome", "1.0.0"],
+      browser: ["WorkerBee", "Chrome", "1.0.0"],
     });
 
     sock.ev.on("creds.update", saveCreds);

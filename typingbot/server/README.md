@@ -1,4 +1,4 @@
-# TypingBot Licensing & Tuma.co.ke Payment Backend
+# WorkerBee Licensing & Tuma.co.ke Payment Backend
 
 ## Setup
 1. Copy `.env.example` to `.env` and fill in:
@@ -26,7 +26,7 @@
    ```
 
 ## Local Testing (No real money)
-Set `ALLOW_DEV_SIMULATION=true` in `server/.env`, start the server, create an order from the TypingBot UI (or `POST /checkout`), and trigger a simulated Tuma payment:
+Set `ALLOW_DEV_SIMULATION=true` in `server/.env`, start the server, create an order from the WorkerBee UI (or `POST /checkout`), and trigger a simulated Tuma payment:
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8000/dev/simulate-payment/ORD_XXXXXX
 ```

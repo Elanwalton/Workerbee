@@ -28,9 +28,9 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-logger = logging.getLogger("typingbot.server")
+logger = logging.getLogger("workerbee.server")
 
-DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "typingbot.db")))
+DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "workerbee.db")))
 TRIAL_SECONDS = int(os.environ.get("TRIAL_SECONDS", "420"))
 LICENSE_PRICE_KES = float(os.environ.get("LICENSE_PRICE_KES", "500"))
 ALLOW_DEV_SIMULATION = os.environ.get("ALLOW_DEV_SIMULATION", "false").lower() == "true"
@@ -38,7 +38,7 @@ _EPHEMERAL_WEBHOOK_SECRET = secrets.token_hex(32)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-KEY_FORMAT_RE = re.compile(r"^TBOT-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$")
+KEY_FORMAT_RE = re.compile(r"^(WBEE|TBOT)-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$")
 
 _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS = defaultdict(list)
@@ -144,12 +144,12 @@ def init_db():
 
 
 init_db()
-app = FastAPI(title="TypingBot Licensing & Tuma Payment API")
+app = FastAPI(title="WorkerBee Licensing & Tuma Payment API")
 
 
 def generate_license_key():
     groups = ["".join(secrets.choice(KEY_ALPHABET) for _ in range(4)) for _ in range(3)]
-    return "TBOT-" + "-".join(groups)
+    return "WBEE-" + "-".join(groups)
 
 
 def sign_license_token(license_key, machine_id, email):
@@ -296,7 +296,7 @@ def checkout(req: CheckoutReq, request: Request):
                 amount=LICENSE_PRICE_KES,
                 phone=phone,
                 callback_url=callback_url,
-                description=f"TypingBot License {order_id}",
+                description=f"WorkerBee License {order_id}",
                 email=tuma_email,
                 api_key=tuma_key,
             )

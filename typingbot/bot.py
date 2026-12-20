@@ -415,27 +415,32 @@ def install_user_bridge():
     src = _bridge_src_dir()
     user_ext = Path.home() / ".vscode/extensions"
     user_ext.mkdir(parents=True, exist_ok=True)
-    dst = user_ext / "local.typingbot-bridge-0.1.0"
+    shutil.rmtree(user_ext / "local.typingbot-bridge-0.1.0", ignore_errors=True)
+    dst = user_ext / "local.workerbee-bridge-0.1.0"
     if not (dst / "extension.js").exists() or (src / "extension.js").read_bytes() != (dst / "extension.js").read_bytes():
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(src, dst)
     return dst
 
 def ensure_vscode_named_profile(mode="smart"):
-    """Update the built-in 'TypingBot' VS Code profile settings if it exists in storage.json."""
+    """Update the built-in 'WorkerBee' (or legacy 'TypingBot') VS Code profile settings if it exists in storage.json."""
     storage = Path(os.environ.get("APPDATA", "")) / "Code/User/globalStorage/storage.json"
     if not storage.exists():
-        return
+        return "WorkerBee"
     try:
         data = json.loads(storage.read_text(encoding="utf-8"))
-        for prof in data.get("userDataProfiles") or []:
-            if prof.get("name") == "TypingBot" and prof.get("location"):
-                p_dir = Path(os.environ.get("APPDATA", "")) / "Code/User/profiles" / prof["location"]
-                p_dir.mkdir(parents=True, exist_ok=True)
-                settings = dict(_load_user_vscode_settings(), **VSCODE_SMART_OVERRIDES) if mode == "smart" else dict(VSCODE_RAW_SETTINGS)
-                (p_dir / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+        profiles = data.get("userDataProfiles") or []
+        for target_name in ("WorkerBee", "TypingBot"):
+            for prof in profiles:
+                if prof.get("name") == target_name and prof.get("location"):
+                    p_dir = Path(os.environ.get("APPDATA", "")) / "Code/User/profiles" / prof["location"]
+                    p_dir.mkdir(parents=True, exist_ok=True)
+                    settings = dict(_load_user_vscode_settings(), **VSCODE_SMART_OVERRIDES) if mode == "smart" else dict(VSCODE_RAW_SETTINGS)
+                    (p_dir / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+                    return target_name
     except Exception:
         pass
+    return "WorkerBee"
 
 def ensure_vscode_extensions(cfg):
     ext_dir = Path(cfg["log_folder"]) / "vscode_extensions"
@@ -443,14 +448,14 @@ def ensure_vscode_extensions(cfg):
     user_ext = Path.home() / ".vscode/extensions"
     if user_ext.exists():
         for src in user_ext.iterdir():
-            if not src.is_dir() or src.name == "local.typingbot-bridge-0.1.0":
+            if not src.is_dir() or src.name in ("local.workerbee-bridge-0.1.0", "local.typingbot-bridge-0.1.0"):
                 continue
             dst = ext_dir / src.name
             if not dst.exists():
                 subprocess.run(["cmd", "/c", "mklink", "/J", str(dst), str(src)],
                                capture_output=True, creationflags=NO_WINDOW)
     bridge_src = _bridge_src_dir()
-    bridge_dst = ext_dir / "local.typingbot-bridge-0.1.0"
+    bridge_dst = ext_dir / "local.workerbee-bridge-0.1.0"
     if bridge_dst.exists():
         shutil.rmtree(bridge_dst, ignore_errors=True)
     shutil.copytree(bridge_src, bridge_dst)
@@ -470,9 +475,9 @@ def ensure_vscode_profile(cfg, mode="raw"):
     return str(profile)
 
 class BridgeClient:
-    """HTTP client talking to the local TypingBot VS Code bridge extension."""
+    """HTTP client talking to the local WorkerBee VS Code bridge extension."""
     def __init__(self, bridge_file):
-        self.bridge_files = [Path(bridge_file), Path.home() / ".typingbot" / "bridge.json"]
+        self.bridge_files = [Path(bridge_file), Path.home() / ".workerbee" / "bridge.json", Path.home() / ".typingbot" / "bridge.json"]
         self.port = None
         self.token = None
 
@@ -661,8 +666,8 @@ class Session:
                             return
                         except Exception:
                             pass
-                ensure_vscode_named_profile(mode)
-                cmd = [exe, "--profile", "TypingBot"]
+                prof_name = ensure_vscode_named_profile(mode)
+                cmd = [exe, "--profile", prof_name]
                 if mode == "raw":
                     cmd.append("--disable-extensions")
                 has_existing = bool(getattr(self, "_opened_vscode", False)) or bool(
@@ -678,7 +683,7 @@ class Session:
                     self.bridge.port = None
                 prof = Path(self.cfg["log_folder"]) / "vscode_smart_profile"
                 (prof / "code.lock").unlink(missing_ok=True)
-                env["TYPINGBOT_BRIDGE_FILE"] = str(bridge_file)
+                env["WORKERBEE_BRIDGE_FILE"] = str(bridge_file)
                 cmd = [
                     exe,
                     "--user-data-dir", ensure_vscode_profile(self.cfg, "smart"),
@@ -1487,7 +1492,7 @@ def main():
     ap.add_argument("--vscode-mode", choices=("smart", "raw", "existing"), help="VS Code mode: smart (extensions+IntelliSense+auto-close), raw (no extensions), or existing")
     ap.add_argument("--cursor-guard", choices=("return", "pause"), help="When user moves cursor in editor: return to active spot or pause")
     ap.add_argument("--max-minutes", type=float, help="Maximum running time in minutes (0 = unlimited)")
-    ap.add_argument("--activate", metavar="KEY", help="Activate TypingBot with a product key")
+    ap.add_argument("--activate", metavar="KEY", help="Activate WorkerBee with a product key")
     for flag in ("--dry-run", "--resume", "--allow-secrets", "--all", "--yes", "--elevated"):
         ap.add_argument(flag, action="store_true", help=argparse.SUPPRESS if flag == "--elevated" else None)
     args = ap.parse_args()

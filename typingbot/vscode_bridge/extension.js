@@ -6,7 +6,7 @@ const path = require("path");
 const vscode = require("vscode");
 
 let server = null;
-let bridgeFile = process.env.TYPINGBOT_BRIDGE_FILE || path.join(os.homedir(), ".typingbot", "bridge.json");
+let bridgeFile = process.env.WORKERBEE_BRIDGE_FILE || process.env.TYPINGBOT_BRIDGE_FILE || path.join(os.homedir(), ".workerbee", "bridge.json");
 
 function norm(s) {
   return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");

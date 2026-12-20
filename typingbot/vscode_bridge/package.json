@@ -1,7 +1,7 @@
 {
-  "name": "typingbot-bridge",
-  "displayName": "TypingBot Bridge",
-  "description": "Local companion bridge so TypingBot can track cursor position, auto-closed pairs, and IntelliSense.",
+  "name": "workerbee-bridge",
+  "displayName": "WorkerBee Bridge",
+  "description": "Local companion bridge so WorkerBee can track cursor position, auto-closed pairs, and IntelliSense.",
   "version": "0.1.0",
   "publisher": "local",
   "engines": {

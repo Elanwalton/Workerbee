@@ -1,4 +1,4 @@
-"""Desktop UI for Synthetic Typing Bot."""
+"""Desktop UI for WorkerBee."""
 import json
 import os
 import queue
@@ -162,7 +162,7 @@ class ActivationDialog(tk.Toplevel):
         self.polling = False
         self.order_id = None
         self.order_secret = ""
-        self.title("Activate TypingBot")
+        self.title("Activate WorkerBee")
         self.resizable(False, False)
         self.transient(parent)
         self.grab_set()
@@ -270,7 +270,7 @@ class ActivationDialog(tk.Toplevel):
             key = res.get("license_key", "")
             messagebox.showinfo(
                 "Activated",
-                f"Payment received! TypingBot is now unlocked.\n\nProduct Key: {key}\n"
+                f"Payment received! WorkerBee is now unlocked.\n\nProduct Key: {key}\n"
                 "A copy has also been sent to your Email & WhatsApp.",
                 parent=self,
             )
@@ -301,7 +301,7 @@ class ActivationDialog(tk.Toplevel):
     def _key_ok(self, payload):
         if not self.winfo_exists():
             return
-        messagebox.showinfo("Activated", f"TypingBot activated ({licensing.mask_key(payload.get('license_key'))}).", parent=self)
+        messagebox.showinfo("Activated", f"WorkerBee activated ({licensing.mask_key(payload.get('license_key'))}).", parent=self)
         if self.on_activated:
             self.on_activated()
         self.destroy()
@@ -313,12 +313,12 @@ class ActivationDialog(tk.Toplevel):
         messagebox.showerror("Activation Failed", msg, parent=self)
 
 
-class TypingBotApp:
+class WorkerBeeApp:
     """Tkinter desktop application wrapping bot.py."""
 
     def __init__(self, root):
         self.root = root
-        self.root.title("TypingBot")
+        self.root.title("WorkerBee")
         self.root.geometry("920x740")
         self.root.minsize(780, 620)
 
@@ -360,7 +360,7 @@ class TypingBotApp:
         self.btn_recheck.grid(row=0, column=1, padx=(0, 6))
         self.btn_activate = ttk.Button(lic_bar, text="Pay / Activate", command=lambda: self._open_activation())
         self.btn_activate.grid(row=0, column=2, sticky="e")
-        attach_tooltip(self.lbl_license, "Shows whether TypingBot is licensed or how much of your 7-minute free trial remains.")
+        attach_tooltip(self.lbl_license, "Shows whether WorkerBee is licensed or how much of your 7-minute free trial remains.")
         attach_tooltip(self.btn_recheck, "Re-check your trial timer or license status with the licensing server.")
         attach_tooltip(self.btn_activate, "Pay via M-Pesa (Tuma) to receive your key by Email & WhatsApp, or enter an existing product key.")
 
@@ -374,7 +374,7 @@ class TypingBotApp:
         lbl_src.grid(row=0, column=0, sticky="w", **pad)
         ent_src = ttk.Entry(proj, textvariable=self.var_source)
         ent_src.grid(row=0, column=1, sticky="ew", **pad)
-        attach_tooltip((lbl_src, ent_src), "Path to the original source project folder or single file you want TypingBot to duplicate.")
+        attach_tooltip((lbl_src, ent_src), "Path to the original source project folder or single file you want WorkerBee to duplicate.")
 
         btns_src = ttk.Frame(proj)
         btns_src.grid(row=0, column=2, sticky="e")
@@ -488,7 +488,7 @@ class TypingBotApp:
         chk_adm.pack(side="left", padx=(0, 12))
         chk_sec = ttk.Checkbutton(flags, text="Allow secrets", variable=self.var_secrets)
         chk_sec.pack(side="left")
-        attach_tooltip(chk_adm, "Elevate TypingBot via UAC so it matches an Administrator Visual Studio window (leave unchecked for VS Code).")
+        attach_tooltip(chk_adm, "Elevate WorkerBee via UAC so it matches an Administrator Visual Studio window (leave unchecked for VS Code).")
         attach_tooltip(chk_sec, "Allow typing files that look like they contain API keys, tokens, or .env credentials (otherwise refused for safety).")
 
         spd = ttk.LabelFrame(mid, text="Typing Speed & Time Constraints", padding=8)
@@ -881,7 +881,7 @@ class TypingBotApp:
         files_override = None
 
         if not dry_run and not self._access_allowed():
-            self._open_activation("Activate TypingBot (or verify your trial) before starting a live typing session.")
+            self._open_activation("Activate WorkerBee (or verify your trial) before starting a live typing session.")
             return
         if not dry_run and not resume and prog.exists():
             try:
@@ -1030,7 +1030,7 @@ def enable_dpi_awareness():
 def main():
     enable_dpi_awareness()
     root = tk.Tk()
-    TypingBotApp(root)
+    WorkerBeeApp(root)
     root.mainloop()
 
 
