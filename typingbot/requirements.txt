@@ -1,0 +1,3 @@
+pynput>=1.7.6
+pyperclip>=1.8
+cryptography>=42.0.0

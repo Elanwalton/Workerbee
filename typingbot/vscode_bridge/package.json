@@ -1,0 +1,14 @@
+{
+  "name": "typingbot-bridge",
+  "displayName": "TypingBot Bridge",
+  "description": "Local companion bridge so TypingBot can track cursor position, auto-closed pairs, and IntelliSense.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js"
+}

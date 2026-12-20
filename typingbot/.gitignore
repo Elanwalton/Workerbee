@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller / build outputs
+build/
+dist/
+*.spec
+
+# Secrets, keys, and local databases (NEVER commit)
+.env
+*.env
+!.env.example
+server/.env
+server/ed25519_private.b64
+server/*.db
+server/*.db-wal
+server/*.db-shm
+
+# Baileys WhatsApp session & Node dependencies
+server/whatsapp_baileys/node_modules/
+server/whatsapp_baileys/auth_info/
+
+# Local test/sample outputs
+sample_multi/
+*.log
