@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 # Public key matching server/ed25519_private.b64 (safe to embed in client binaries)
 PUBLIC_KEY_B64 = "BJqQGXPCgvt7Gp9JfO0dMzWQnJ+oUClZlMeaxYQvVR8="
-DEFAULT_API_URL = "http://127.0.0.1:8000"
+DEFAULT_API_URL = "https://workerbee.onrender.com"
 TRIAL_SECONDS = 7 * 60
 
 
@@ -110,7 +110,7 @@ def mask_key(key):
     return "••••"
 
 
-def _http_json(method, url, body=None, headers=None, timeout=10):
+def _http_json(method, url, body=None, headers=None, timeout=45):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req_headers = {"Accept": "application/json"}
     if headers:
@@ -168,7 +168,7 @@ def start_checkout(email, phone, cfg=None):
 def poll_order(order_id, order_secret="", cfg=None):
     base = api_url(cfg)
     hdrs = {"X-Order-Secret": order_secret} if order_secret else {}
-    res = _http_json("GET", f"{base}/orders/{order_id}", headers=hdrs, timeout=10)
+    res = _http_json("GET", f"{base}/orders/{order_id}", headers=hdrs, timeout=45)
     if res.get("status") == "paid" and res.get("license_token"):
         save_local_license(res["license_token"])
     return res
@@ -180,7 +180,7 @@ def activate_key(license_key, cfg=None):
         "POST",
         f"{base}/activate",
         {"license_key": license_key.strip().upper(), "machine_id": get_machine_id()},
-        timeout=15,
+        timeout=45,
     )
     if not res.get("license_token"):
         raise RuntimeError("Server did not return a license token.")

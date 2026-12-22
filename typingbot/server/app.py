@@ -227,7 +227,7 @@ def _fulfill_order(conn, order_row, transaction_id, background_tasks=None):
     return key
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"ok": True, "trial_seconds": TRIAL_SECONDS, "price_kes": LICENSE_PRICE_KES}
 
