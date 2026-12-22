@@ -20,7 +20,7 @@ TRIAL_SECONDS = 7 * 60
 
 def api_url(cfg=None):
     # In compiled/frozen builds, lock to DEFAULT_API_URL so config.json cannot redirect trials to a fake server
-    if getattr(sys, "frozen", False):
+    if getattr(sys, "frozen", False) or ("__compiled__" in globals()):
         return DEFAULT_API_URL.rstrip("/")
     env = os.environ.get("WORKERBEE_API_URL", "").strip() or os.environ.get("TYPINGBOT_API_URL", "").strip()
     if env:

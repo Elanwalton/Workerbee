@@ -4,8 +4,9 @@ from ctypes import wintypes
 from pathlib import Path
 import licensing
 
-HERE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
-BUNDLED_DIR = Path(getattr(sys, "_MEIPASS", HERE))
+IS_COMPILED = getattr(sys, "frozen", False) or ("__compiled__" in globals())
+HERE = Path(sys.executable).resolve().parent if IS_COMPILED else Path(__file__).resolve().parent
+BUNDLED_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 
 def default_config_path():
     local = HERE / "config.json"
@@ -227,7 +228,7 @@ def is_admin():
     return bool(ctypes.windll.shell32.IsUserAnAdmin())
 
 def relaunch_elevated():
-    if getattr(sys, "frozen", False):
+    if IS_COMPILED:
         params = subprocess.list2cmdline(sys.argv[1:])
     else:
         params = subprocess.list2cmdline([str(Path(__file__).resolve()), *sys.argv[1:], "--elevated"])

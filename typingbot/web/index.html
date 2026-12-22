@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkerBee — Human-Paced Synthetic Coding Assistant</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #232d3f;
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #f5b700;
+      --accent-hover: #ffd043;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #182235 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+    .bee {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #e08e00);
+      color: #111; display: grid; place-items: center; font-weight: 800;
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { text-align: center; padding: 58px 10px 42px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(245, 183, 0, 0.12); color: var(--accent);
+      border: 1px solid rgba(245, 183, 0, 0.3);
+      padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.15; margin-bottom: 16px; }
+    .subtitle { max-width: 650px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
+
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 10px; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .meta { margin-top: 14px; font-size: 0.88rem; color: var(--muted); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-top: 40px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { font-size: 1.02rem; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    .steps {
+      margin-top: 42px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 26px;
+    }
+    .steps h2 { font-size: 1.25rem; margin-bottom: 14px; }
+    .steps ol { padding-left: 20px; color: var(--muted); }
+    .steps li { margin-bottom: 10px; }
+    .steps strong { color: var(--text); }
+    code {
+      background: #0b0f17; border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; font-size: 0.88rem; color: var(--accent);
+    }
+
+    footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <div class="bee">W</div>
+        <span>WorkerBee</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install Guide</a>
+        <a href="https://github.com/Elanwalton/Workerbee/releases/latest" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill">Windows 10 &amp; 11 • VS Code &amp; Visual Studio</div>
+      <h1>Type Projects Step by Step,<br />Just Like a Human Developer</h1>
+      <p class="subtitle">
+        WorkerBee recreates your source projects inside Visual Studio Code or Visual Studio with natural burst speeds, thinking pauses, realistic typos &amp; corrections, and exact file verification.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Elanwalton/Workerbee/releases/latest/download/WorkerBee.exe">
+          Download WorkerBee.exe (Windows)
+        </a>
+        <a class="btn btn-secondary" href="#install">How to Install &amp; Activate</a>
+      </div>
+      <p class="meta">
+        Free trial included • Instant M-Pesa activation (Email &amp; WhatsApp key delivery)
+      </p>
+    </section>
+
+    <section id="features" class="grid">
+      <div class="card">
+        <h3>Natural Human Rhythm</h3>
+        <p>Customize min/max keystroke delays, variable tempo bursts, thinking pauses, and realistic typo-and-backspace rates.</p>
+      </div>
+      <div class="card">
+        <h3>Smart Assist Mode</h3>
+        <p>Keeps your VS Code extensions, auto-closing quotes/brackets, and IntelliSense active while verifying an exact match.</p>
+      </div>
+      <div class="card">
+        <h3>Cursor Guard &amp; Resume</h3>
+        <p>Prevents typing inside already-written code if you click away, and lets you pause and resume from the exact keystroke.</p>
+      </div>
+      <div class="card">
+        <h3>Multi-Folder Projects</h3>
+        <p>Duplicates folder trees in your chosen file order across .cs, .ts, .tsx, .php, .html, .css, .js, and more.</p>
+      </div>
+    </section>
+
+    <section id="install" class="steps">
+      <h2>Quick Start &amp; Activation</h2>
+      <ol>
+        <li><strong>Download:</strong> Click <strong>Download WorkerBee.exe</strong> above and save it to a folder (e.g. Desktop or <code>Documents\WorkerBee</code>).</li>
+        <li><strong>Run:</strong> Double-click <code>WorkerBee.exe</code>. If Windows SmartScreen appears, click <strong>More info &rarr; Run anyway</strong>.</li>
+        <li><strong>Try Free:</strong> Test live typing immediately with the built-in free trial.</li>
+        <li><strong>Activate via M-Pesa:</strong> Click <strong>Pay / Activate</strong>, enter your Email and M-Pesa/WhatsApp number, and confirm the STK prompt on your phone. WorkerBee unlocks automatically and sends your product key to your Email &amp; WhatsApp.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>© 2026 WorkerBee</span>
+      <span>Support &amp; Releases: github.com/Elanwalton/Workerbee</span>
+    </footer>
+  </div>
+</body>
+</html>
